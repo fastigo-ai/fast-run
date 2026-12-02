@@ -16,15 +16,17 @@ import { Link } from "react-router-dom";
 import { SEOHead } from "@/components/SEOHead";
 import AkhilProfileModal from "@/components/AkhilProfileModal";
 import Lalit from "@/assets/lalit4.webp";
+import Virat from "@/assets/virat-singh.jpg";
 
 interface Leader {
   role: string;
   name: string;
   subtitle?: string;
   education?: string;
-  bio: string;
+  bio: string | string[];
   image?: string;
-  linkedin: string;
+  framedPortrait?: boolean;
+  linkedin?: string;
   tags?: string[];
   governanceRole: string;
 }
@@ -56,6 +58,26 @@ const boardOfDirectors: Leader[] = [
       "Policy & Governance",
     ],
     governanceRole: "Board of Directors // Governance Lead",
+  },
+  {
+    role: "Government Head & Strategic Partnerships",
+    name: "Virat Singh",
+    subtitle: "Government Head & Strategic Partnerships, Fastigo Technology Pvt. Ltd.",
+    bio: [
+      "Virat Singh leads Government Relations and Strategic Partnerships at Fastigo Technology Pvt. Ltd., focusing on building and strengthening strategic relationships across government departments, PSUs, and public-sector institutions. He plays a key role in identifying government business opportunities, developing institutional partnerships, and facilitating strategic collaborations for technology-driven initiatives.",
+      "With a strong focus on government engagement and partnership development, he works towards aligning Fastigo's technology capabilities with public-sector requirements, enabling impactful collaborations and supporting digital transformation initiatives.",
+      "His role is central to expanding Fastigo's government and PSU ecosystem while creating long-term strategic opportunities.",
+    ],
+    image: Virat,
+    framedPortrait: true,
+    tags: [
+      "Government Relations",
+      "Strategic Partnerships",
+      "Government & PSU Engagement",
+      "Institutional Collaboration",
+      "Public-Sector Business Development",
+    ],
+    governanceRole: "Leadership // Government & Strategic Partnerships",
   },
 ];
 
@@ -121,9 +143,20 @@ const LeaderCard = ({ leader, index }: { leader: Leader; index: number }) => {
 
             {/* Bio Text */}
             <div className="text-slate-600 leading-relaxed text-sm sm:text-[15px] font-body space-y-3">
-              <p className={`${!expanded ? "line-clamp-4 md:line-clamp-none" : ""}`}>
-                {leader.bio}
-              </p>
+              {(Array.isArray(leader.bio) ? leader.bio : [leader.bio]).map((paragraph, i) => (
+                <p
+                  key={i}
+                  className={
+                    !expanded
+                      ? i === 0
+                        ? "line-clamp-4 md:line-clamp-none"
+                        : "hidden md:block"
+                      : ""
+                  }
+                >
+                  {paragraph}
+                </p>
+              ))}
             </div>
 
             {/* Mobile Read More Toggle */}
@@ -156,18 +189,20 @@ const LeaderCard = ({ leader, index }: { leader: Leader; index: number }) => {
                 </motion.button>
               )}
 
-              <motion.a
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
-                href={leader.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0070AD] hover:bg-[#005a8c] text-white border border-[#0070AD] transition-all duration-300 text-xs font-semibold shadow-sm hover:shadow-md group/btn cursor-pointer"
-              >
-                <Linkedin className="h-4 w-4 transition-colors" />
-                <span>Connect on LinkedIn</span>
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-              </motion.a>
+              {leader.linkedin && (
+                <motion.a
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.97 }}
+                  href={leader.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0070AD] hover:bg-[#005a8c] text-white border border-[#0070AD] transition-all duration-300 text-xs font-semibold shadow-sm hover:shadow-md group/btn cursor-pointer"
+                >
+                  <Linkedin className="h-4 w-4 transition-colors" />
+                  <span>Connect on LinkedIn</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                </motion.a>
+              )}
             </div>
           </div>
         </div>
@@ -186,14 +221,25 @@ const LeaderCard = ({ leader, index }: { leader: Leader; index: number }) => {
 
           {leader.image ? (
             /* Portrait Container */
-            <div className="relative z-10 w-full h-full max-h-[380px] flex items-center justify-center">
-              <img
-                src={leader.image}
-                alt={leader.name}
-                className="w-auto max-h-[340px] md:max-h-[380px] object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-105 drop-shadow-xl"
-                loading="lazy"
-              />
-            </div>
+            leader.framedPortrait ? (
+              <div className="relative z-10 w-full max-w-[300px] sm:max-w-[330px] aspect-square rounded-2xl overflow-hidden shadow-[0_20px_45px_rgba(14,10,66,0.14)] border-4 border-white/90 ring-1 ring-sky-200/70">
+                <img
+                  src={leader.image}
+                  alt={leader.name}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
+            ) : (
+              <div className="relative z-10 w-full h-full max-h-[380px] flex items-center justify-center">
+                <img
+                  src={leader.image}
+                  alt={leader.name}
+                  className="w-auto max-h-[340px] md:max-h-[380px] object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-105 drop-shadow-xl"
+                  loading="lazy"
+                />
+              </div>
+            )
           ) : (
             /* Empty Image Column as Requested: Elegant Minimalist Executive Frame */
             <div
@@ -255,6 +301,7 @@ const Leadership = () => {
           "Akhil Singh IIT",
           "Dora AI",
           "Lalit Kumar Sirsu",
+          "Virat Singh",
           "Fastigo investors",
           "board of directors",
           "technology governance",
